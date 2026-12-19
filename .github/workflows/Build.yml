@@ -25,7 +25,12 @@ jobs:
 
       - name: Build debug APK
         working-directory: NitroPlay
-        run: gradle assembleDebug --no-daemon --stacktrace
+        run: |
+          set +e
+          gradle assembleDebug --no-daemon --console=plain > build.log 2>&1
+          code=$?
+          grep -E "^e: |error:|What went wrong|Execution failed" -A4 build.log | head -70
+          exit $code
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
